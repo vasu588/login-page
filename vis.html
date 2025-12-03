@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign In / Sign Up</title>
+<link rel="icon" href="oo2.png">
+
+<style>
+/* -------- PAGE LAYOUT -------- */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+
+    /* Background color + image */
+    background: #f2f2f7 url("365.jpg") no-repeat center center;
+    background-size: cover;
+
+    /* Centering content */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: 100vh;
+}
+
+
+/* Tabs */
+.tabs {
+    display: flex;
+    width: 350px;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px 0;
+    font-size: 18px;
+    font-weight: bold;
+    background: #ddd;
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+}
+
+.tab.active {
+    background: #04040b;
+    color: #fff;
+}
+
+/* Forms */
+.form {
+    display: none;
+    background: #fff;
+    width: 350px;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+.form.active {
+    display: block;
+}
+
+.form input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+/* Buttons */
+.form button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    background: #04040b;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.form button:hover {
+    background: #07071a;
+}
+                                          
+.text-link {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.text-link span {
+    color: #04040b;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* CAPTCHA */
+.captcha-wrapper {
+    display: flex;
+    align-items: center;
+    margin: 12px 0;
+    gap: 10px;
+}
+
+.captcha-box {
+    background-image: url("365.jpg");
+    background-size: cover;
+    background-position: center;
+    padding: 12px 25px;
+    border-radius: 6px;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    user-select: none;
+    color: #000;
+    text-shadow: 1px 1px 3px rgba(255,255,255,0.9);
+}
+
+#refreshCaptcha {
+    padding: 10px 14px;
+    background: #04040b;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#refreshCaptcha:hover {
+    background: #07071a;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active" id="signInTab">Sign In</div>
+        <div class="tab" id="signUpTab">Sign Up</div>
+    </div>
+
+    <!-- SIGN IN FORM -->
+    <form class="form active" id="signInForm">
+        <input type="text" placeholder="Email or Mobile" required />
+        <input type="password" placeholder="Password" required />
+        <button type="submit">Sign In</button>   
+
+        <p class="text-link">
+            Don't have an account? <span id="switchToSignUp">Sign Up</span>
+        </p>
+    </form>
+
+    <!-- SIGN UP FORM -->
+    <form class="form" id="signUpForm">
+        <input type="text" placeholder="Full Name" required />
+        <input type="email" placeholder="Email or Mobile" required />
+        <input type="password" placeholder="Create Password" required />
+
+        <!-- CAPTCHA -->
+        <div class="captcha-wrapper">
+            <div class="captcha-box">
+                <span id="captchaText"></span>
+            </div>
+            <button type="button" id="refreshCaptcha">↻</button>
+        </div>
+
+        <input type="text" id="captchaInput" placeholder="Enter CAPTCHA" required />
+
+        <button type="submit">Create Account</button>
+
+        <p class="text-link">
+            Already have an account? <span id="switchToSignIn">Sign In</span>
+        </p>
+    </form>
+</div>
+
+<script>
+/* ---------- CAPTCHA ---------- */
+const captchaText = document.getElementById("captchaText");
+const captchaInput = document.getElementById("captchaInput");
+const refreshCaptcha = document.getElementById("refreshCaptcha");
+const signUpForm = document.getElementById("signUpForm");
+
+function generateCaptcha() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    captchaText.textContent = code;
+}
+
+refreshCaptcha.addEventListener("click", generateCaptcha);
+
+signUpForm.addEventListener("submit", (e) => {
+    if (captchaInput.value !== captchaText.textContent) {
+        e.preventDefault();
+        alert("❌ Incorrect CAPTCHA! Try again.");
+        generateCaptcha();
+    }
+});
+
+generateCaptcha();
+
+/* -------- SWITCH FORMS -------- */
+const signInForm = document.getElementById("signInForm");
+const signInTab = document.getElementById("signInTab");
+const signUpTab = document.getElementById("signUpTab");
+const switchToSignUp = document.getElementById("switchToSignUp");
+const switchToSignIn = document.getElementById("switchToSignIn");
+
+function showSignIn() {
+    signInForm.classList.add("active");
+    signUpForm.classList.remove("active");
+    signInTab.classList.add("active");
+    signUpTab.classList.remove("active");
+}
+
+function showSignUp() {
+    signUpForm.classList.add("active");
+    signInForm.classList.remove("active");
+    signUpTab.classList.add("active");
+    signInTab.classList.remove("active");
+}
+
+signInTab.addEventListener("click", showSignIn);
+signUpTab.addEventListener("click", showSignUp);
+
+switchToSignUp.addEventListener("click", showSignUp);
+switchToSignIn.addEventListener("click", showSignIn);
+</script>
+
+</body>
+</html>
